@@ -47,11 +47,11 @@ jobs:
           npx cap init "${{ steps.cfg.outputs.name }}" "${{ steps.cfg.outputs.bundle }}" --web-dir=www
           npx cap add android
           python3 - <<'EOF'
-          p = "android/app/build.gradle"
-          s = open(p, "r", encoding="utf-8").read()
-          s = s.replace("versionName \"1.0\"", f"versionName \"${{ steps.cfg.outputs.version }}\"")
-          open(p, "w", encoding="utf-8").write(s)
-          EOF
+p = "android/app/build.gradle"
+s = open(p, "r", encoding="utf-8").read()
+s = s.replace("versionName \"1.0\"", f"versionName \"${{ steps.cfg.outputs.version }}\"")
+open(p, "w", encoding="utf-8").write(s)
+EOF
           npx cap sync android
           if [ -f "icon.png" ]; then
             npm install --no-save @capacitor/assets
@@ -97,48 +97,48 @@ jobs:
           npx cap init "${{ steps.cfg.outputs.name }}" "${{ steps.cfg.outputs.bundle }}" --web-dir=www
           npx cap add ios
           python3 - <<'EOF'
-          import re
+import re
 
-          p = "ios/App/Podfile"
-          s = open(p, "r", encoding="utf-8").read()
-          s = s.replace("platform :ios, '13.0'", "platform :ios, '14.0'").replace("platform :ios, '12.0'", "platform :ios, '14.0'")
-          open(p, "w", encoding="utf-8").write(s)
+p = "ios/App/Podfile"
+s = open(p, "r", encoding="utf-8").read()
+s = s.replace("platform :ios, '13.0'", "platform :ios, '14.0'").replace("platform :ios, '12.0'", "platform :ios, '14.0'")
+open(p, "w", encoding="utf-8").write(s)
 
-          pbx = "ios/App/App.xcodeproj/project.pbxproj"
-          pbx_text = open(pbx, "r", encoding="utf-8").read()
-          pbx_text = re.sub(r"MARKETING_VERSION = [^;]+;", f"MARKETING_VERSION = ${{ steps.cfg.outputs.version }};", pbx_text)
-          open(pbx, "w", encoding="utf-8").write(pbx_text)
-          EOF
+pbx = "ios/App/App.xcodeproj/project.pbxproj"
+pbx_text = open(pbx, "r", encoding="utf-8").read()
+pbx_text = re.sub(r"MARKETING_VERSION = [^;]+;", f"MARKETING_VERSION = ${{ steps.cfg.outputs.version }};", pbx_text)
+open(pbx, "w", encoding="utf-8").write(pbx_text)
+EOF
+          npx cap sync ios
           if [ -f "icon.png" ]; then
             npm install --no-save @capacitor/assets
             npx capacitor-assets generate --ios --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#ffffff' || true
             python3 - <<'EOF'
-            import os, shutil, subprocess
+import os, shutil, subprocess
 
-            appicon_dir = "ios/App/App/Assets.xcassets/AppIcon.appiconset"
-            src = "icon.png"
-            if os.path.exists(src) and os.path.isdir(appicon_dir):
-                rgb_icon = "/tmp/icon_1024_rgb.png"
-                shutil.copyfile(src, rgb_icon)
-                subprocess.run(["sips", "-s", "format", "png", "-z", "1024", "1024", rgb_icon, "--out", rgb_icon], check=False)
+appicon_dir = "ios/App/App/Assets.xcassets/AppIcon.appiconset"
+src = "icon.png"
+if os.path.exists(src) and os.path.isdir(appicon_dir):
+    rgb_icon = "/tmp/icon_1024_rgb.png"
+    shutil.copyfile(src, rgb_icon)
+    subprocess.run(["sips", "-s", "format", "png", "-z", "1024", "1024", rgb_icon, "--out", rgb_icon], check=False)
 
-                for fname in os.listdir(appicon_dir):
-                    if fname.lower().endswith(".png"):
-                        fpath = os.path.join(appicon_dir, fname)
-                        shutil.copyfile(rgb_icon, fpath)
-                        if "20" in fname:
-                            subprocess.run(["sips", "-z", "40", "40", fpath, "--out", fpath], check=False)
-                        elif "29" in fname:
-                            subprocess.run(["sips", "-z", "58", "58", fpath, "--out", fpath], check=False)
-                        elif "40" in fname:
-                            subprocess.run(["sips", "-z", "80", "80", fpath, "--out", fpath], check=False)
-                        elif "60" in fname:
-                            subprocess.run(["sips", "-z", "180", "180", fpath, "--out", fpath], check=False)
-                        elif "1024" in fname or "512" in fname:
-                            subprocess.run(["sips", "-z", "1024", "1024", fpath, "--out", fpath], check=False)
-          EOF
+    for fname in os.listdir(appicon_dir):
+        if fname.lower().endswith(".png"):
+            fpath = os.path.join(appicon_dir, fname)
+            shutil.copyfile(rgb_icon, fpath)
+            if "20" in fname:
+                subprocess.run(["sips", "-z", "40", "40", fpath, "--out", fpath], check=False)
+            elif "29" in fname:
+                subprocess.run(["sips", "-z", "58", "58", fpath, "--out", fpath], check=False)
+            elif "40" in fname:
+                subprocess.run(["sips", "-z", "80", "80", fpath, "--out", fpath], check=False)
+            elif "60" in fname:
+                subprocess.run(["sips", "-z", "180", "180", fpath, "--out", fpath], check=False)
+            elif "1024" in fname or "512" in fname:
+                subprocess.run(["sips", "-z", "1024", "1024", fpath, "--out", fpath], check=False)
+EOF
           fi
-          npx cap sync ios
           cd ios/App
           xcodebuild -workspace App.xcworkspace \
             -scheme App \
