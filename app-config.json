@@ -1,6 +1,6 @@
 {
-  "appName": "Sky Gate",
-  "version": "1.0.0",
-  "bundleId": "com.app.skygate",
+  "appName": "Test",
+  "version": "0.3.6",
+  "bundleId": "com.youtube.cadahie",
   "target": "ipa"
 }
