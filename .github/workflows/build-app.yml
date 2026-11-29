@@ -136,7 +136,7 @@ jobs:
                             subprocess.run(["sips", "-z", "180", "180", fpath, "--out", fpath], check=False)
                         elif "1024" in fname or "512" in fname:
                             subprocess.run(["sips", "-z", "1024", "1024", fpath, "--out", fpath], check=False)
-            EOF
+          EOF
           fi
           npx cap sync ios
           cd ios/App
