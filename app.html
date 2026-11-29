@@ -1,7 +1,274 @@
 <!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tạo App</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #090d16;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 18px;
+    }
+    .wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    h1 { font-size: 20px; color: #38bdf8; }
+    .card {
+      background: #111827;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    input[type="text"], select, textarea {
+      width: 100%;
+      background: #0b101d;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    textarea {
+      min-height: 170px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 480px) { .row { grid-template-columns: 1fr; } }
+    .logo-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-box img {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      object-fit: cover;
+      border: 1px solid #334155;
+      background: #0b101d;
+      flex-shrink: 0;
+    }
+    input[type="file"] { color: #cbd5e1; font-size: 13px; }
+    button {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      background: #38bdf8;
+      color: #082f49;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .status {
+      background: #0b101d;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+    }
+    .dl-list { display: flex; flex-direction: column; gap: 8px; }
+    .dl-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      border: 1px solid #38bdf8;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .dl-item a {
+      background: #38bdf8;
+      color: #082f49;
+      text-decoration: none;
+      font-weight: 800;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Tạo App</h1>
+
+    <div class="card">
+      <div>
+        <label>Logo ứng dụng</label>
+        <div class="logo-box">
+          <img id="logoPreview" alt="Logo" />
+          <input id="logoFile" type="file" accept="image/*" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="appName">Tên app</label>
+          <input id="appName" type="text" value="Sky Gate" />
+        </div>
+        <div>
+          <label for="appVersion">Phiên bản</label>
+          <input id="appVersion" type="text" value="1.0.0" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="bundleId">Bundle định danh</label>
+          <input id="bundleId" type="text" value="com.app.skygate" />
+        </div>
+        <div>
+          <label for="targetPlatform">Định dạng</label>
+          <select id="targetPlatform">
+            <option value="ipa">IPA</option>
+            <option value="apk">APK</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="htmlCode">Code HTML</label>
+        <textarea id="htmlCode"><!DOCTYPE html>
 <html>
 <head><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
 <body style="margin:0;background:#090d16;color:#fff;display:grid;place-items:center;height:100vh;font-family:sans-serif">
   <h1>My App</h1>
+</body>
+</html></textarea>
+      </div>
+
+      <button id="runBtn">Tạo & Tải App</button>
+      <div class="status" id="statusBox">Sẵn sàng.</div>
+      <div class="dl-list" id="dlList"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = '/api';
+
+    const logoFile = document.getElementById('logoFile');
+    const logoPreview = document.getElementById('logoPreview');
+    const statusBox = document.getElementById('statusBox');
+    const dlList = document.getElementById('dlList');
+    const runBtn = document.getElementById('runBtn');
+
+    let logoBase64 = '';
+
+    (function initLogo() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const g = c.getContext('2d');
+      g.fillStyle = '#0ea5e9';
+      g.fillRect(0, 0, 512, 512);
+      g.fillStyle = '#ffffff';
+      g.beginPath();
+      g.arc(256, 256, 120, 0, Math.PI * 2);
+      g.fill();
+      logoBase64 = c.toDataURL('image/png');
+      logoPreview.src = logoBase64;
+    })();
+
+    logoFile.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = 512;
+          c.height = 512;
+          const g = c.getContext('2d');
+          g.drawImage(img, 0, 0, 512, 512);
+          logoBase64 = c.toDataURL('image/png');
+          logoPreview.src = logoBase64;
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    runBtn.addEventListener('click', async () => {
+      const appName = document.getElementById('appName').value.trim() || 'MyApp';
+      const version = document.getElementById('appVersion').value.trim() || '1.0.0';
+      const bundleId = document.getElementById('bundleId').value.trim() || 'com.example.app';
+      const target = document.getElementById('targetPlatform').value;
+      const htmlCode = document.getElementById('htmlCode').value;
+
+      runBtn.disabled = true;
+      dlList.innerHTML = '';
+      statusBox.textContent = 'Đang gửi yêu cầu tới máy chủ...';
+
+      try {
+        const startRes = await fetch(`${API_BASE}/build`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ appName, version, bundleId, target, htmlCode, logoBase64 }),
+        });
+        const startData = await startRes.json();
+        if (!startRes.ok) throw new Error(startData.error || 'Không khởi tạo được build');
+
+        const jobId = startData.jobId;
+        statusBox.textContent = 'Đang tiến hành build...';
+
+        for (let i = 0; i < 60; i++) {
+          await new Promise((r) => setTimeout(r, 7000));
+          const stRes = await fetch(`${API_BASE}/status?jobId=${encodeURIComponent(jobId)}`);
+          const stData = await stRes.json();
+          if (!stRes.ok) continue;
+
+          statusBox.textContent = `Trạng thái: ${stData.message || stData.status}`;
+
+          if (stData.status === 'done') {
+            statusBox.textContent = 'Hoàn tất! Tải file bên dưới:';
+            (stData.files || []).forEach((f) => {
+              const row = document.createElement('div');
+              row.className = 'dl-item';
+              row.innerHTML = `<span>${f.name}</span><a href="${f.url}" download="${f.name}">Tải</a>`;
+              dlList.appendChild(row);
+            });
+            break;
+          }
+
+          if (stData.status === 'error') {
+            throw new Error(stData.error || 'Build thất bại');
+          }
+        }
+      } catch (err) {
+        statusBox.textContent = `Lỗi: ${err.message}`;
+      } finally {
+        runBtn.disabled = false;
+      }
+    });
+  </script>
 </body>
 </html>
