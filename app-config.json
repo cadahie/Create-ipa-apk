@@ -1,6 +1,6 @@
 {
   "appName": "Test",
-  "version": "0.3.6",
+  "version": "3.6.0",
   "bundleId": "com.youtube.cadahie",
   "target": "ipa"
 }
