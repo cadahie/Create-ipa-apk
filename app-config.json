@@ -1,0 +1,6 @@
+{
+  "appName": "Sky Gate",
+  "version": "1.0.0",
+  "bundleId": "com.app.skygate",
+  "target": "ipa"
+}
