@@ -1,274 +1,629 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Tạo App</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: #090d16;
-      color: #f8fafc;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding: 18px;
-    }
-    .wrap {
-      max-width: 560px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    h1 { font-size: 20px; color: #38bdf8; }
-    .card {
-      background: #111827;
-      border: 1px solid #1e293b;
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 700;
-      color: #cbd5e1;
-      margin-bottom: 6px;
-    }
-    input[type="text"], select, textarea {
-      width: 100%;
-      background: #0b101d;
-      color: #f8fafc;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 14px;
-      font-family: inherit;
-    }
-    textarea {
-      min-height: 170px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12.5px;
-      line-height: 1.45;
-    }
-    .row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    @media (max-width: 480px) { .row { grid-template-columns: 1fr; } }
-    .logo-box {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .logo-box img {
-      width: 64px;
-      height: 64px;
-      border-radius: 16px;
-      object-fit: cover;
-      border: 1px solid #334155;
-      background: #0b101d;
-      flex-shrink: 0;
-    }
-    input[type="file"] { color: #cbd5e1; font-size: 13px; }
-    button {
-      width: 100%;
-      border: none;
-      border-radius: 12px;
-      padding: 13px 14px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      background: #38bdf8;
-      color: #082f49;
-    }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    .status {
-      background: #0b101d;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 13px;
-      color: #cbd5e1;
-      white-space: pre-wrap;
-    }
-    .dl-list { display: flex; flex-direction: column; gap: 8px; }
-    .dl-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #0f172a;
-      border: 1px solid #38bdf8;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 13px;
-    }
-    .dl-item a {
-      background: #38bdf8;
-      color: #082f49;
-      text-decoration: none;
-      font-weight: 800;
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 12.5px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Gợi ý từ tiếng Anh QWERTY</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: #121212;
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 8px 12px;
+  }
+
+  #rotate-notice {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #121212;
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    font-size: 18px;
+    color: #0a84ff;
+    font-weight: bold;
+  }
+
+  @media screen and (orientation: portrait) {
+    #rotate-notice { display: flex; }
+  }
+
+  .top-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 44%;
+  }
+
+  .input-box {
+    background: #1e1e1e;
+    border: 2px solid #0a84ff;
+    border-radius: 10px;
+    width: 110px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .input-label {
+    font-size: 11px;
+    color: #8e8e93;
+    margin-bottom: 4px;
+  }
+
+  #typed-text {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #ffffff;
+    height: 40px;
+  }
+
+  .suggestions-grid {
+    flex: 1;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .word-card {
+    background: #2c2c2e;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 600;
+    color: #f2f2f7;
+    padding: 0 6px;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .word-card.empty {
+    background: #1c1c1e;
+    color: #48484a;
+  }
+
+  .keyboard {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    height: 52%;
+    justify-content: flex-end;
+  }
+
+  .kb-row {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    height: 32%;
+  }
+
+  .key {
+    background: #3a3a3c;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    flex: 1;
+    max-width: 9.5%;
+    height: 100%;
+    font-size: 18px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.6);
+  }
+
+  .key:active {
+    background: #636366;
+    transform: scale(0.96);
+  }
+
+  .key-settings {
+    background: #0a84ff;
+    color: #ffffff;
+    max-width: 11%;
+    flex: 1.15;
+    font-size: 20px;
+  }
+
+  .key-settings:active {
+    background: #0066cc;
+  }
+
+  .key-del {
+    background: #48484a;
+    max-width: 13%;
+    flex: 1.3;
+    font-size: 17px;
+    color: #ff453a;
+  }
+
+  .key-del:active {
+    background: #ff453a;
+    color: #ffffff;
+  }
+
+  #settings-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    z-index: 500;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+
+  #settings-modal.open {
+    display: flex;
+  }
+
+  .modal-box {
+    background: #1e1e1e;
+    border: 1px solid #3a3a3c;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 480px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #2c2c2e;
+    padding-bottom: 8px;
+  }
+
+  .modal-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #0a84ff;
+  }
+
+  .close-btn {
+    background: #2c2c2e;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .setting-label {
+    font-size: 14px;
+    color: #e5e5ea;
+  }
+
+  .setting-sub {
+    font-size: 11px;
+    color: #8e8e93;
+  }
+
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .step-btn {
+    background: #3a3a3c;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    width: 32px;
+    height: 30px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .step-btn:active {
+    background: #0a84ff;
+  }
+
+  #swap-count-val {
+    min-width: 24px;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    color: #0a84ff;
+  }
+
+  .mode-group {
+    display: flex;
+    gap: 8px;
+  }
+
+  .mode-btn {
+    flex: 1;
+    background: #2c2c2e;
+    color: #d1d1d6;
+    border: 1px solid #3a3a3c;
+    border-radius: 8px;
+    padding: 8px 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .mode-btn.active {
+    background: #0a84ff;
+    border-color: #0a84ff;
+    color: #ffffff;
+  }
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>Tạo App</h1>
 
-    <div class="card">
+<div id="rotate-notice">🔄 Vui lòng xoay ngang điện thoại để sử dụng bàn phím</div>
+
+<div class="top-section">
+  <div class="input-box">
+    <div class="input-label">TỐI ĐA 2 CHỮ</div>
+    <div id="typed-text"></div>
+  </div>
+  <div class="suggestions-grid" id="suggestions">
+    <div class="word-card empty">-</div>
+    <div class="word-card empty">-</div>
+    <div class="word-card empty">-</div>
+    <div class="word-card empty">-</div>
+    <div class="word-card empty">-</div>
+    <div class="word-card empty">-</div>
+    <div class="word-card empty">-</div>
+    <div class="word-card empty">-</div>
+  </div>
+</div>
+
+<div class="keyboard" id="keyboard"></div>
+
+<div id="settings-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">⚙ Cài đặt gợi ý từ</div>
+      <button class="close-btn" id="close-settings">Xong</button>
+    </div>
+
+    <div class="setting-row">
       <div>
-        <label>Logo ứng dụng</label>
-        <div class="logo-box">
-          <img id="logoPreview" alt="Logo" />
-          <input id="logoFile" type="file" accept="image/*" />
-        </div>
+        <div class="setting-label">Số từ đổi ngẫu nhiên (trong 8 từ)</div>
+        <div class="setting-sub">Áp dụng mỗi lần cập nhật danh sách</div>
       </div>
-
-      <div class="row">
-        <div>
-          <label for="appName">Tên app</label>
-          <input id="appName" type="text" value="Sky Gate" />
-        </div>
-        <div>
-          <label for="appVersion">Phiên bản</label>
-          <input id="appVersion" type="text" value="1.0.0" />
-        </div>
+      <div class="stepper">
+        <button class="step-btn" id="dec-swap">-</button>
+        <span id="swap-count-val">2</span>
+        <button class="step-btn" id="inc-swap">+</button>
       </div>
+    </div>
 
-      <div class="row">
-        <div>
-          <label for="bundleId">Bundle định danh</label>
-          <input id="bundleId" type="text" value="com.app.skygate" />
-        </div>
-        <div>
-          <label for="targetPlatform">Định dạng</label>
-          <select id="targetPlatform">
-            <option value="ipa">IPA</option>
-            <option value="apk">APK</option>
-          </select>
-        </div>
+    <div>
+      <div class="setting-label" style="margin-bottom: 6px;">Chế độ đề xuất</div>
+      <div class="mode-group">
+        <button class="mode-btn active" data-mode="normal">Thường</button>
+        <button class="mode-btn" data-mode="easy">Dễ (Ít chữ cái)</button>
+        <button class="mode-btn" data-mode="hard">Khó (Đuôi q,w,y,z,x...)</button>
       </div>
-
-      <div>
-        <label for="htmlCode">Code HTML</label>
-        <textarea id="htmlCode"><!DOCTYPE html>
-<html>
-<head><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
-<body style="margin:0;background:#090d16;color:#fff;display:grid;place-items:center;height:100vh;font-family:sans-serif">
-  <h1>My App</h1>
-</body>
-</html></textarea>
-      </div>
-
-      <button id="runBtn">Tạo & Tải App</button>
-      <div class="status" id="statusBox">Sẵn sàng.</div>
-      <div class="dl-list" id="dlList"></div>
     </div>
   </div>
+</div>
 
-  <script>
-    const API_BASE = '/api';
+<script>
+  const ROWS = [
+    ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
+    ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
+    ["SETTINGS", "Z", "X", "C", "V", "B", "N", "M", "DEL"]
+  ];
 
-    const logoFile = document.getElementById('logoFile');
-    const logoPreview = document.getElementById('logoPreview');
-    const statusBox = document.getElementById('statusBox');
-    const dlList = document.getElementById('dlList');
-    const runBtn = document.getElementById('runBtn');
+  const RARE_ENDINGS = new Set(["q", "w", "y", "z", "x", "j", "k", "v"]);
 
-    let logoBase64 = '';
+  const wordCache = {};
+  let currentInput = "";
+  let swapCount = 2;
+  let currentMode = "normal";
+  let abortController = null;
+  let autoClearTimer = null;
 
-    (function initLogo() {
-      const c = document.createElement('canvas');
-      c.width = 512;
-      c.height = 512;
-      const g = c.getContext('2d');
-      g.fillStyle = '#0ea5e9';
-      g.fillRect(0, 0, 512, 512);
-      g.fillStyle = '#ffffff';
-      g.beginPath();
-      g.arc(256, 256, 120, 0, Math.PI * 2);
-      g.fill();
-      logoBase64 = c.toDataURL('image/png');
-      logoPreview.src = logoBase64;
-    })();
+  const typedTextEl = document.getElementById("typed-text");
+  const suggestionsEl = document.getElementById("suggestions");
+  const keyboardEl = document.getElementById("keyboard");
+  const settingsModal = document.getElementById("settings-modal");
+  const swapCountValEl = document.getElementById("swap-count-val");
 
-    logoFile.addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const c = document.createElement('canvas');
-          c.width = 512;
-          c.height = 512;
-          const g = c.getContext('2d');
-          g.drawImage(img, 0, 0, 512, 512);
-          logoBase64 = c.toDataURL('image/png');
-          logoPreview.src = logoBase64;
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    runBtn.addEventListener('click', async () => {
-      const appName = document.getElementById('appName').value.trim() || 'MyApp';
-      const version = document.getElementById('appVersion').value.trim() || '1.0.0';
-      const bundleId = document.getElementById('bundleId').value.trim() || 'com.example.app';
-      const target = document.getElementById('targetPlatform').value;
-      const htmlCode = document.getElementById('htmlCode').value;
-
-      runBtn.disabled = true;
-      dlList.innerHTML = '';
-      statusBox.textContent = 'Đang gửi yêu cầu tới máy chủ...';
-
-      try {
-        const startRes = await fetch(`${API_BASE}/build`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ appName, version, bundleId, target, htmlCode, logoBase64 }),
-        });
-        const startData = await startRes.json();
-        if (!startRes.ok) throw new Error(startData.error || 'Không khởi tạo được build');
-
-        const jobId = startData.jobId;
-        statusBox.textContent = 'Đang tiến hành build...';
-
-        for (let i = 0; i < 60; i++) {
-          await new Promise((r) => setTimeout(r, 7000));
-          const stRes = await fetch(`${API_BASE}/status?jobId=${encodeURIComponent(jobId)}`);
-          const stData = await stRes.json();
-          if (!stRes.ok) continue;
-
-          statusBox.textContent = `Trạng thái: ${stData.message || stData.status}`;
-
-          if (stData.status === 'done') {
-            statusBox.textContent = 'Hoàn tất! Tải file bên dưới:';
-            (stData.files || []).forEach((f) => {
-              const row = document.createElement('div');
-              row.className = 'dl-item';
-              row.innerHTML = `<span>${f.name}</span><a href="${f.url}" download="${f.name}">Tải</a>`;
-              dlList.appendChild(row);
-            });
-            break;
-          }
-
-          if (stData.status === 'error') {
-            throw new Error(stData.error || 'Build thất bại');
-          }
-        }
-      } catch (err) {
-        statusBox.textContent = `Lỗi: ${err.message}`;
-      } finally {
-        runBtn.disabled = false;
+  ROWS.forEach(row => {
+    const rowDiv = document.createElement("div");
+    rowDiv.className = "kb-row";
+    row.forEach(key => {
+      const btn = document.createElement("button");
+      if (key === "SETTINGS") {
+        btn.className = "key key-settings";
+        btn.textContent = "⚙";
+      } else if (key === "DEL") {
+        btn.className = "key key-del";
+        btn.textContent = "⌫";
+      } else {
+        btn.className = "key";
+        btn.textContent = key;
       }
+
+      btn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        handleKeyPress(key);
+      });
+      rowDiv.appendChild(btn);
     });
-  </script>
+    keyboardEl.appendChild(rowDiv);
+  });
+
+  function clearAutoTimer() {
+    if (autoClearTimer) {
+      clearTimeout(autoClearTimer);
+      autoClearTimer = null;
+    }
+  }
+
+  function resetAutoTimer() {
+    clearAutoTimer();
+    if (currentInput.length > 0) {
+      autoClearTimer = setTimeout(() => {
+        clearAllInput();
+      }, 2000);
+    }
+  }
+
+  function clearAllInput() {
+    clearAutoTimer();
+    if (abortController) {
+      abortController.abort();
+      abortController = null;
+    }
+    currentInput = "";
+    updateUI();
+  }
+
+  document.getElementById("close-settings").addEventListener("click", () => {
+    settingsModal.classList.remove("open");
+    if (currentInput) {
+      updateUI();
+      resetAutoTimer();
+    }
+  });
+
+  settingsModal.addEventListener("click", (e) => {
+    if (e.target === settingsModal) {
+      settingsModal.classList.remove("open");
+      if (currentInput) {
+        updateUI();
+        resetAutoTimer();
+      }
+    }
+  });
+
+  document.getElementById("dec-swap").addEventListener("click", () => {
+    if (swapCount > 0) {
+      swapCount--;
+      swapCountValEl.textContent = swapCount;
+    }
+  });
+
+  document.getElementById("inc-swap").addEventListener("click", () => {
+    if (swapCount < 8) {
+      swapCount++;
+      swapCountValEl.textContent = swapCount;
+    }
+  });
+
+  document.querySelectorAll(".mode-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentMode = btn.dataset.mode;
+    });
+  });
+
+  function handleKeyPress(key) {
+    if (key === "SETTINGS") {
+      clearAutoTimer();
+      settingsModal.classList.add("open");
+      return;
+    }
+
+    if (key === "DEL") {
+      clearAllInput();
+      return;
+    }
+
+    if (currentInput.length < 2) {
+      currentInput += key.toLowerCase();
+      updateUI();
+      resetAutoTimer();
+    }
+  }
+
+  function getFrequency(item) {
+    if (!item.tags) return 0;
+    const fTag = item.tags.find(t => t.startsWith("f:"));
+    return fTag ? parseFloat(fTag.slice(2)) : 0;
+  }
+
+  function buildModeList(rawList, mode) {
+    if (mode === "easy") {
+      return [...rawList]
+        .sort((a, b) => a.word.length - b.word.length || b.freq - a.freq)
+        .map(x => x.word);
+    }
+
+    if (mode === "hard") {
+      const rareEndWords = rawList
+        .filter(x => RARE_ENDINGS.has(x.word[x.word.length - 1]))
+        .sort((a, b) => b.freq - a.freq)
+        .map(x => x.word);
+
+      const otherWords = rawList
+        .filter(x => !RARE_ENDINGS.has(x.word[x.word.length - 1]))
+        .sort((a, b) => b.freq - a.freq)
+        .map(x => x.word);
+
+      return [...rareEndWords, ...otherWords];
+    }
+
+    return [...rawList]
+      .sort((a, b) => b.freq - a.freq)
+      .map(x => x.word);
+  }
+
+  async function updateUI() {
+    typedTextEl.textContent = currentInput.toUpperCase();
+    const cards = suggestionsEl.children;
+
+    if (!currentInput) {
+      for (let i = 0; i < 8; i++) {
+        cards[i].textContent = "-";
+        cards[i].className = "word-card empty";
+      }
+      return;
+    }
+
+    const query = currentInput;
+    const cacheKey = `${query}_${currentMode}`;
+
+    if (wordCache[cacheKey]) {
+      renderRandomizedWords(wordCache[cacheKey]);
+      return;
+    }
+
+    if (abortController) abortController.abort();
+    abortController = new AbortController();
+
+    try {
+      const res = await fetch(`https://api.datamuse.com/words?sp=${query}*&md=f&max=80`, {
+        signal: abortController.signal
+      });
+      const data = await res.json();
+
+      const baseFiltered = data
+        .filter(item => {
+          const w = (item.word || "").toLowerCase();
+          return /^[a-z]+$/.test(w) && w.length >= 2 && w.startsWith(query);
+        })
+        .map(item => ({
+          word: item.word.toLowerCase(),
+          freq: getFrequency(item)
+        }));
+
+      let commonPool = baseFiltered.filter(x => x.freq >= 0.8);
+
+      if (commonPool.length < 8) {
+        const extraPool = baseFiltered.filter(x => x.freq >= 0.05);
+        for (const item of extraPool) {
+          if (!commonPool.some(c => c.word === item.word)) {
+            commonPool.push(item);
+          }
+          if (commonPool.length >= 24) break;
+        }
+      }
+
+      const finalWords = buildModeList(commonPool, currentMode);
+      wordCache[cacheKey] = finalWords;
+
+      if (currentInput === query) {
+        renderRandomizedWords(finalWords);
+      }
+    } catch (err) {
+      if (err.name !== "AbortError") {
+        for (let i = 0; i < 8; i++) {
+          cards[i].textContent = "Lỗi mạng";
+          cards[i].className = "word-card empty";
+        }
+      }
+    }
+  }
+
+  function renderRandomizedWords(wordList) {
+    const cards = suggestionsEl.children;
+
+    if (!wordList || wordList.length === 0) {
+      for (let i = 0; i < 8; i++) {
+        cards[i].textContent = "-";
+        cards[i].className = "word-card empty";
+      }
+      return;
+    }
+
+    let displayWords = wordList.slice(0, 8);
+    let sparePool = wordList.slice(8);
+
+    const actualSwap = Math.min(swapCount, 8);
+
+    if (actualSwap > 0 && sparePool.length > 0 && displayWords.length > 0) {
+      for (let i = sparePool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [sparePool[i], sparePool[j]] = [sparePool[j], sparePool[i]];
+      }
+
+      const indices = Array.from({ length: displayWords.length }, (_, idx) => idx);
+      for (let i = indices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+
+      const replaceCount = Math.min(actualSwap, sparePool.length, indices.length);
+      for (let k = 0; k < replaceCount; k++) {
+        displayWords[indices[k]] = sparePool[k];
+      }
+    }
+
+    for (let i = 0; i < 8; i++) {
+      if (displayWords[i]) {
+        cards[i].textContent = displayWords[i];
+        cards[i].className = "word-card";
+      } else {
+        cards[i].textContent = "-";
+        cards[i].className = "word-card empty";
+      }
+    }
+  }
+</script>
 </body>
 </html>
