@@ -1,6 +1,6 @@
 {
-  "appName": "Lan quá chicken",
-  "version": "3.6.7",
-  "bundleId": "com.youtube.cadahie",
-  "target": "ipa"
+  "appName": "Sky Gate",
+  "version": "1.0.0",
+  "bundleId": "com.app.skygate",
+  "target": "apk"
 }
